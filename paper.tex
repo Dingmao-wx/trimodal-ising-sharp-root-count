@@ -1,0 +1,418 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=29mm,top=29mm,bottom=28mm,headheight=15pt,headsep=12mm]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=15
+\pdftrailerid{}
+\pdfinfo{/Title (Sharp root counts for the trimodal random-field Ising equation)
+  /Subject (A cubic test, two sharp thresholds and local stability)}
+\definecolor{ink}{HTML}{12384C}
+\definecolor{accent}{HTML}{006B6B}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{The trimodal random-field Ising equation}}
+\fancyhead[R]{\small\color{accent}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\newcommand{\parthead}[2]{\markboth{#2}{}\noindent{\color{ink}\Large\bfseries
+  \textcolor{accent}{#1}\quad #2}\par\medskip}
+\newcommand{\subhead}[1]{\par\medskip\noindent\textbf{\color{ink}#1.}\enspace}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathcal N}
+
+\newcommand{\doi}[1]{\leavevmode\pdfstartlink attr{/Border [0 0 0]}
+ user{/Subtype/Link/A << /S/URI/URI (https://doi.org/#1)>>}%
+ {\small\color{accent}\texttt{#1}}\pdfendlink}
+\newtheoremstyle{result}{9pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.55em}{}
+\theoremstyle{result}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\linespread{1.045}
+\raggedbottom
+\begin{document}
+\thispagestyle{opening}
+\noindent{\fontsize{23}{26}\selectfont\bfseries\color{ink}Sharp root counts for the trimodal\\[2pt]
+random-field Ising equation\par}
+\vspace{7pt}\noindent{\color{accent}\rule{\linewidth}{.85pt}}\par
+\smallskip
+\noindent\textbf{Abstract.}
+The symmetric three-point random field admits at most seven distinct
+mean-field magnetizations. We determine exactly which root counts are possible
+at each fixed product of inverse temperature and field strength.
+Two thresholds arise from consecutive coefficients of a cubic that controls
+the derivative of the self-consistency residual. Its roots also give a
+finite test for seven solutions at specified parameters. We classify the
+local iteration dynamics, including neutral multipliers, and give a Lean~4
+verification of the results.
+
+\bigskip
+\parthead{1}{The root-count problem}
+\noindent
+Normalize the coupling to one. Let $\beta,h>0$ and $0<q<1$. The random field
+has mass $q$ at zero and mass $(1-q)/2$ at each of $\pm h$. Write
+\begin{equation}\label{eq:map}
+ T(m)=q\tanh(\beta m)+\frac{1-q}{2}
+ \big[\tanh(\beta(m+h))+\tanh(\beta(m-h))\big].
+\end{equation}
+Let $N(\beta,h,q)$ count the distinct real solutions of $T(m)=m$.
+All lie in $(-1,1)$. Given $a>0$, put $s=\tanh^2 a$ and define
+\[
+ \N(a)=\{N(\beta,h,q):\ \beta,h>0,\ 0<q<1,\ \beta h=a\}.
+\]
+\begin{thm}[Sharp spectrum]\label{th:spectrum}
+The attainable counts are exactly
+\[
+ \N(a)=
+ \begin{cases}
+  \{1,3\} & 0<s\le 1/3,\\
+  \{1,3,5\} & 1/3<s\le 3/5,\\
+  \{1,3,5,7\} & 3/5<s<1.
+ \end{cases}
+\]
+The seven-root region is nonempty and open in $(\beta,h,q)$. Its fixed
+points are simple. In increasing order they alternate between attraction
+and repulsion under iteration of $T$, starting and ending with attraction.
+\end{thm}
+\noindent
+The count includes unstable branches. To see the distinction from an equilibrium
+phase count, let $H$ have the field law above. The potential
+\[
+ \Phi(m)=\tfrac12 m^2-\beta^{-1}\mathbb E\log\cosh(\beta(m+H))
+\]
+has derivative $m-T(m)$. Every root is a stationary point. Deciding which
+local minima have equal depth requires a separate comparison of $\Phi$.
+Sections 2--4 prove the count and give a parameter test. Section 5 handles
+stability on both sides of every root.
+
+\newpage
+\parthead{2}{A cubic for the derivative}
+\noindent
+Set $x=\beta m$, $a=\beta h$, $s=\tanh^2 a$, and introduce
+\[
+ A=\beta q,\qquad B=\beta(1-q)(1-s).
+\]
+At a fixed $a>0$, the pair $(A,B)$ runs over the entire positive quadrant.
+Indeed, the inverse transformation is
+\begin{equation}\label{eq:inverse}
+ \beta=A+\frac B{1-s},\qquad q=A/\beta,\qquad h=a/\beta.
+\end{equation}
+Write the scaled residual as
+\begin{equation}\label{eq:F}
+ F(x)=A\tanh x+
+ B\frac{\tanh(x+a)+\tanh(x-a)}{2(1-s)}-x.
+\end{equation}
+Thus $F(\beta m)=\beta(T(m)-m)$ and $F'(\beta m)=T'(m)-1$.
+The function $F$ is odd and $F(x)\to-\infty$ as $x\to+\infty$.
+
+\begin{lem}[Derivative identity]\label{lem:cubic}
+For $t=\tanh x$ put $z=z(x)=t^2/(1-st^2)$. Then
+\begin{equation}\label{eq:P}
+ F'(x)=(1-st^2)P(z),\qquad P(z)=d+ez+fz^2-gz^3,
+\end{equation}
+where
+\begin{equation}\label{eq:coeff}
+ \begin{aligned}
+  d&=A+B-1,& e&=3sB-(1-s)(A+B)-s,\\
+  f&=Bs(5s-3),& g&=2Bs^2(1-s)>0.
+ \end{aligned}
+\end{equation}
+The restriction of $z$ to $[0,\infty)$ is strictly increasing with image
+$[0,(1-s)^{-1})$.
+\end{lem}
+
+\begin{proof}
+The hyperbolic addition formula gives
+\[
+ \frac{\tanh(x+a)+\tanh(x-a)}{2(1-s)}=\frac{t}{1-st^2}.
+\]
+Because $t'=1-t^2$, differentiation of \eqref{eq:F} gives
+\[
+ F'(x)=(1-t^2)\left[A+B\frac{1+st^2}{(1-st^2)^2}\right]-1.
+\]
+Now $t^2=z/(1+sz)$ and $1-st^2=1/(1+sz)>0$. Multiplying by
+$1+sz$ produces
+\[
+ [1-(1-s)z]\,[A+B(1+sz)(1+2sz)]-(1+sz).
+\]
+Expansion gives \eqref{eq:coeff}. The image and monotonicity follow from
+those of $\tanh$ on the nonnegative axis and of $y\mapsto y/(1-sy)$ on
+$[0,1)$.
+\end{proof}
+
+\subhead{The upper bound}
+If $F$ has $k$ distinct positive zeros, choose any $k$ of them in
+increasing order and prepend the zero at the origin. Rolle's theorem
+gives a positive critical point in each of the $k$ gaps.
+Lemma~\ref{lem:cubic} sends them to different zeros of a genuine cubic.
+In particular, four positive zeros are impossible. Oddness now gives a
+finite total of at most seven, even when some roots are multiple.
+
+
+\newpage
+\parthead{3}{Seven roots and the upper threshold}
+\noindent
+For a specified triple $(\beta,h,q)$ one can decide the maximal count
+using just the turning points. For a fixed $a$ a second description in
+terms of strict inequalities is convenient.
+
+\begin{thm}[Equivalent tests]\label{th:test}
+The following three conditions are equivalent.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item[(i)] The equation has seven distinct real roots.
+\item[(ii)] The cubic $P$ has three distinct roots
+$0<z_1<z_2<z_3<(1-s)^{-1}$. Writing
+$x_i=\operatorname{arctanh}\sqrt{z_i/(1+sz_i)}$, one has
+$F(x_2)<0<F(x_3)$.
+\item[(iii)] $d>0$ and there are $0<u<v$ with $F(u)<0<F(v)$.
+\end{enumerate}
+\end{thm}
+\begin{proof}
+Given (i), denote the positive zeros of $F$ by $r_1<r_2<r_3$.
+The three critical points furnished by Rolle's theorem satisfy
+\begin{equation}\label{eq:order}
+ 0<x_1<r_1<x_2<r_2<x_3<r_3.
+\end{equation}
+There are no others on the positive axis. In particular,
+\begin{equation}\label{eq:factor}
+ P(z)=g(z_1-z)(z_2-z)(z_3-z).
+\end{equation}
+The derivative signs are $+,-,+,-$ on the four successive intervals.
+Leaving $r_1$ to the right gives $F(x_2)<0$, and leaving $r_2$ to the
+right gives $F(x_3)>0$. This proves (ii). Factorization \eqref{eq:factor}
+under (ii) gives $d=gz_1z_2z_3>0$, hence (iii).
+Finally, under (iii) we have $F'(0)=d>0$. The signs at a sufficiently
+small positive point, $u$, $v$, and a sufficiently large point are
+$+,-,+,-$. The intermediate value theorem gives three positive roots.
+The upper bound and oddness finish the proof.
+\end{proof}
+
+\subhead{Necessity of the threshold}
+By \eqref{eq:factor}, $f=g(z_1+z_2+z_3)>0$. Thus $s>3/5$.
+The strict inequalities in (iii) persist for the same $u,v$ under
+sufficiently small changes of the three original parameters, proving openness.
+
+\subhead{Sufficiency at each fixed shift}
+Fix $s>3/5$ and start with $B_0=1/(3s)$ and $A_0=1-B_0$.
+Both are positive. At this pair $d=e=0$ and $f>0$, so $P(z)=z^2(f-gz)$
+is positive for sufficiently small $z>0$. Fix $v>0$ with $F(v)>0$.
+On $A+B=1$, decrease $B$ slightly, keeping $F(v)>0$. Now $e=3sB-1<0$,
+so $F$ decreases immediately to the right of zero. Fix $0<u<v$ with
+$F(u)<0$. Increase $A$ slightly, holding $B$ constant, until $d>0$
+while preserving both strict signs. Theorem~\ref{th:test} and
+\eqref{eq:inverse} give seven roots with the prescribed $a$.
+For instance $a=2$ works since $\exp(2)>3$ implies $\tanh 2>4/5$.
+
+\subhead{An explicit parameter range}
+All triples satisfying
+\[
+ \beta\ge24,\qquad 15/32\le h\le 5/8,\qquad 1/24<q\le1/4
+\]
+give seven roots. Indeed $d>0$ since $\beta q>1$. Take $m_\pm=h\pm1/8$.
+The inequality $\exp(3)>4$ gives $\tanh(3)>3/4$. At $m_-$ the shifted
+term with $-h$ is below $-3/4$, so $T(m_-)<q+(1-q)/8\le11/32\le m_-$.
+At $m_+$ all three arguments are at least $3$, so $T(m_+)>3/4\ge m_+$.
+Apply (iii) with $u=\beta m_-$ and $v=\beta m_+$. In particular
+$(\beta,h,q)=(25,1/2,1/5)$ lies in the interior of this range.
+
+\newpage
+\parthead{4}{The remaining counts}
+\noindent
+We continue to hold $a=\beta h>0$ fixed. The lower threshold comes from a
+constraint on two positive zeros of $P$ and the different ways in which
+$d$ and $e$ can vary.
+
+\begin{lem}\label{lem:two}
+If $F$ has at least two distinct positive zeros, then $s>1/3$.
+Conversely, whenever $s>1/3$ one can choose positive $A,B$ for which
+$F$ has exactly two positive zeros.
+\end{lem}
+\begin{proof}
+Two positive zeros give two distinct positive roots $u<v$ of $P$.
+Assume $s\le 1/3$. Then $f\le 0$. The alternate expression
+\[
+ e=(3s-1)B-A+sd
+\]
+shows that if $d\le0$ then $e<0$, making $P$ strictly negative on
+$(0,\infty)$. Thus $d>0$. Eliminating $e$ now gives the contradiction
+\[
+ 0=vP(u)-uP(v)=(v-u)\big[d-fuv+guv(u+v)\big]>0.
+\]
+
+For the converse, take $1/(3s)<B<1$ and $A=1-B$. Then $d=0$ and
+$e>0$, so $F$ is strictly increasing on a small positive interval.
+Fix $v>0$ there. A slight decrease of $A$ preserves $F(v)>0$ while
+making $d<0$. The residual is now negative both immediately to the
+right of zero and far to the right. There are at least two positive
+zeros. A third would force $d>0$ by Theorem~\ref{th:test}.
+\end{proof}
+
+\subhead{One and three roots for every shift}
+Put $B=(1-s)/16$ and let $A\ge 1/2$. From \eqref{eq:coeff},
+\[
+ e\le 3B-\tfrac12(1-s)-s\le -\tfrac5{16},
+ \qquad f\le 2B .
+\]
+For $0\le u<v<(1-s)^{-1}$, the secant slope satisfies
+\[
+ \frac{P(v)-P(u)}{v-u}
+ = e+f(u+v)-g(u^2+uv+v^2)
+ < -\tfrac5{16}+\tfrac14 <0 .
+\]
+Here $2B(u+v)<1/4$ explains why the bound is uniform even when
+$s$ approaches one.
+
+For $A=1/2$ we have $d<0$, so $F$ decreases strictly on the positive
+axis. The origin is the only root. For $A=1$ we have $d>0$.
+Hence there is a positive root by the negative tail of $F$.
+Two positive roots would require two distinct positive critical points,
+which strict decrease of $P$ rules out. Oddness gives exactly three roots.
+
+\subhead{Endpoint conventions}
+The two exclusions hold at equality. In particular, $s=1/3$ permits only
+one and three roots, while $s=3/5$ also permits five. This completes the
+count in Theorem~\ref{th:spectrum}.
+
+
+\newpage
+\parthead{5}{Stability, including neutral fixed points}
+\noindent
+We use the iteration $m_{n+1}=T(m_n)$. Fix a root $r$ and a direction
+$\delta\in\{-1,1\}$. The side $\delta$ is attracting if all orbits
+starting at $r+\delta t$ for sufficiently small $t>0$ converge to $r$.
+It is repelling if some $b>0$ has the property that every orbit starting
+with $0<t<b$ reaches $\delta(m_n-r)\ge b$ for some $n$.
+
+\begin{thm}[One-sided rule]\label{th:side}
+Put $z_0=z(\beta r)$ and let $\eta=1$ if $r\delta\ge0$, and $\eta=-1$
+otherwise. Read the coefficients of $P(z_0+\eta u)$ in ascending powers of $u$,
+\begin{equation}\label{eq:list}
+ P(z_0),\qquad
+ \eta(e+2fz_0-3gz_0^2),\qquad
+ f-3gz_0,\qquad -\eta g .
+\end{equation}
+A negative first nonzero coefficient gives attraction on side $\delta$.
+A positive one gives repulsion.
+\end{thm}
+
+\begin{proof}
+For small $t>0$, the change in the squared magnetization equals
+$t(2r\delta+t)$ and has sign $\eta$. Since $z$ is even and strictly
+increasing in absolute value, we can write $z(\beta(r+\delta t))=z_0+\eta u$
+with $u>0$ tending to zero. The last entry of \eqref{eq:list} never vanishes.
+The first nonzero coefficient determines the sign of $P$ for such $u$,
+by factoring out the corresponding power of $u$.
+
+Use the distance coordinate $G(t)=\delta(T(r+\delta t)-r)$. We have
+$G(0)=0$ and $G$ is strictly increasing because $T'>0$ everywhere by
+\eqref{eq:map}. By \eqref{eq:P},
+\[
+ G'(t)-1=F'(\beta(r+\delta t)).
+\]
+Thus $G'(t)-1$ has the indicated strict sign throughout some interval
+$(0,c)$. The mean value theorem gives the same sign for $G(t)-t$ there.
+
+In the negative case $0<G(t)<t$ on $(0,c)$, so iteration decreases
+to a fixed point, necessarily zero. In the positive case take $b=c/2$.
+If an orbit starting in $(0,b)$ never reached $b$, it would increase
+to a fixed point in $(0,b]$, contradicting $G(t)>t$ on $(0,c)$.
+The identity $G^n(t)=\delta(T^n(r+\delta t)-r)$ transfers both conclusions.
+\end{proof}
+
+\subhead{Neutral roots}
+At zero the two sides always agree. At a nonzero root with $T'(r)=1$
+we have $P(z_0)=0$. If $P'(z_0)\ne0$ the two sides have opposite signs,
+giving semistability. If $P'(z_0)=0$, Rolle's theorem between $0$ and
+$\beta|r|$ gives a zero $w$ of $P$ with $0<w<z_0$. The exact cubic expansion yields
+\[
+ 0=P(w)=(w-z_0)^2\big[f-3gz_0+g(z_0-w)\big].
+\]
+Thus $f-3gz_0<0$, so the root attracts from both sides. In particular a
+nonzero neutral root cannot repel on both sides.
+
+\subhead{Seven roots}
+The order in \eqref{eq:order} places the three positive roots in
+intervals where $F'$ has signs $-,+,-$, and $F'(0)>0$. Evenness of $F'$
+gives the negative half. Thus four multipliers belong to $(0,1)$ and
+three exceed one. This proves the stability assertion of
+Theorem~\ref{th:spectrum}.
+
+\newpage
+\parthead{6}{Context and formal verification}
+\noindent
+Kaufman, Klunzinger and Khurana~\cite{kkk} studied the phase diagram of
+the same symmetric three-peak model, including its fourth-order point.
+Sebastianes and Saxena~\cite{ss} used numerical analysis and a Landau
+expansion. Salmon, Crokidakis and Nobre~\cite{scn} discuss the
+zero-width limit of a continuous field law, including the value $q=8/33$.
+In our coordinates the simultaneous cancellation $d=e=f=0$ occurs at
+\[
+ s=3/5,\qquad (A,B)=(4/9,5/9),\qquad
+ \beta=11/6,\qquad q=8/33 .
+\]
+The local cancellation alone does not bound the number of distant
+stationary points. The global exclusion in Section 3 follows from the
+coefficient of $z^2$ in the exact derivative cubic.
+
+Hadjiagapiou~\cite{had} treats asymmetric trimodal fields by Landau
+expansion. In the symmetric bimodal limit $q=0$, the remark following
+(2.19) in Cassandro et al.~\cite{copv} discusses five solutions of their
+equation (2.16). Here the central atom has strictly positive mass, and
+the spectrum fixes $\beta h$ while allowing both $\beta$ and $q$ to vary.
+
+\subhead{Proof correspondence}
+The file \texttt{Trimodal.lean} uses Lean 4.19.0 and Mathlib.
+The namespace is \texttt{Trimodal}. The statements use the set of solutions
+of the original equation and its finite cardinality. The cubic test is
+encoded by ordered positive $x_i$ with $P(z(x_i))=0$, avoiding any choice
+of inverse function.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean declarations\\
+\midrule
+Theorem~\ref{th:spectrum}, exact counts & \texttt{spectrum}, \texttt{projection}, \texttt{bound}\\
+Openness and attainment & \texttt{open\_seven}, \texttt{box}\\
+Lemma~\ref{lem:cubic}, derivative identity & \texttt{F\_der}, \texttt{rational\_identity}\\
+Theorem~\ref{th:test}, parameter tests & \texttt{seven\_critical}, \texttt{seven\_test}\\
+Lemma~\ref{lem:two}, lower threshold & \texttt{two\_necessary}, \texttt{five\_iff}\\
+Theorem~\ref{th:side}, dynamics & \texttt{classification}, \texttt{seven\_stability}, \texttt{neutral\_nonzero}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+The file ends with axiom checks for \texttt{main}, \texttt{spectrum} and
+supporting results. Each uses only \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. The discussion of equilibrium and the comparison
+with earlier work are outside the formal statements.
+
+\begingroup
+\small
+\renewcommand{\refname}{\large\color{ink}References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{kkk} M. Kaufman, P. E. Klunzinger and A. Khurana.
+Multicritical points in an Ising random-field model.
+\emph{Phys. Rev. B} \textbf{34} (1986), 4766. \doi{10.1103/PhysRevB.34.4766}.
+\bibitem{ss} R. M. Sebastianes and V. K. Saxena.
+Phase diagram of the random-field Ising model with a trimodal distribution.
+\emph{Phys. Rev. B} \textbf{35} (1987), 2058. \doi{10.1103/PhysRevB.35.2058}.
+\bibitem{scn} O. R. Salmon, N. Crokidakis and F. D. Nobre.
+Multicritical behavior in a random-field Ising model under a continuous-field
+probability distribution. \emph{J. Phys. Condens. Matter} \textbf{21} (2009),
+056005. \doi{10.1088/0953-8984/21/5/056005}.
+\bibitem{had} I. A. Hadjiagapiou.
+The random field Ising model with an asymmetric trimodal probability distribution.
+\emph{Physica A} \textbf{390} (2011), 2229--2239. \doi{10.1016/j.physa.2011.02.029}.
+\bibitem{copv} M. Cassandro, E. Orlandi, P. Picco and M. E. Vares.
+One-dimensional random field Kac's model: localization of the phases.
+\emph{Electron. J. Probab.} \textbf{10} (2005), 786--864. \doi{10.1214/EJP.v10-263}.
+\end{thebibliography}
+\endgroup
+\end{document}
